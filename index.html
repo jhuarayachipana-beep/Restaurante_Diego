@@ -609,6 +609,9 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (typeof guardarEnNube === 'function') {
+        guardarEnNube(state);
+      }
     }
 
     function showToast(msg) {
@@ -1247,7 +1250,7 @@
     }
 
     // ---- INICIALIZACIÓN ----
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       const today = getTodayISO();
       selectedDate = today;
       document.getElementById('sale-date').value = today;
@@ -1258,7 +1261,51 @@
       updatePriceLabels();
       initPWA();
       navigateTo('panel');
+
+      // Cargar datos desde Supabase si existen
+      if (typeof cargarDeNube === 'function') {
+        const datosNube = await cargarDeNube();
+        if (datosNube && datosNube.sales && datosNube.expenses) {
+          state = Object.assign(JSON.parse(JSON.stringify(defaultState)), datosNube);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          applyBusinessName();
+          renderExpenseCategorySelect();
+          updatePriceLabels();
+          renderPanel();
+        }
+      }
     });
   </script>
+  <!-- Conexión y sincronización con Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://wdaxzueiqplgmpgmimah.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_Z-hFOl5_0X-Nqx2AmLCOkA_mvwgp45O';
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  async function guardarEnNube(datosApp) {
+    const { error } = await supabaseClient
+      .from('restaurante_diego_estado')
+      .upsert({
+        id: 'principal',
+        data: datosApp,
+        updated_at: new Date().toISOString()
+      });
+    if (error) console.error('Error al guardar en la nube:', error);
+  }
+
+  async function cargarDeNube() {
+    const { data, error } = await supabaseClient
+      .from('restaurante_diego_estado')
+      .select('data')
+      .eq('id', 'principal')
+      .single();
+    if (error && error.code !== 'PGRST116') {
+      console.error('Error al cargar de la nube:', error);
+      return null;
+    }
+    return data ? data.data : null;
+  }
+</script>
 </body>
 </html>
