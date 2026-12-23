@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RESTAURANTE DIEGO - Control de ventas y gastos</title>
+  <meta name="theme-color" content="#6D1A2B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Rest. Diego" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            burgundy: {
+              DEFAULT: '#6D1A2B',
+              dark: '#4F121F',
+              light: '#8E283D'
+            },
+            beige: {
+              DEFAULT: '#F5EFE6',
+              dark: '#E7DCCB',
+              soft: '#FAF6F0'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .nav-active { background-color: rgba(255, 255, 255, 0.16); color: #ffffff; font-weight: 700; }
+    .nav-mobile-active { color: #6D1A2B; font-weight: 800; }
+  </style>
+</head>
+<body class="bg-beige text-stone-800 min-h-screen flex flex-col lg:flex-row">
+
+  <!-- MENÚ LATERAL (COMPUTADORA) -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-burgundy text-white shadow-xl z-30">
+    <!-- Logo y nombre -->
+    <div class="p-6 border-b border-white/15 flex items-center gap-3.5">
+      <div class="w-12 h-12 rounded-2xl bg-beige text-burgundy flex items-center justify-center shadow shrink-0">
+        <!-- Gorro de chef SVG -->
+        <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 32c-5 0-9-4-9-9a9 9 0 0 1 11.4-8.7A12 12 0 0 1 43.6 14.3 9 9 0 0 1 55 23c0 5-4 9-9 9" fill="#FFFFFF"/>
+          <path d="M18 32h28v16a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V32z" fill="#FFFFFF"/>
+          <line x1="25" y1="40" x2="25" y2="46"/>
+          <line x1="32" y1="40" x2="32" y2="46"/>
+          <line x1="39" y1="40" x2="39" y2="46"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <h1 id="sidebar-business-name" class="font-extrabold text-lg leading-tight tracking-tight truncate">RESTAURANTE DIEGO</h1>
+        <p class="text-xs text-beige/85">Control de ventas y gastos</p>
+      </div>
+    </div>
+
+    <!-- Navegación -->
+    <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+      <button onclick="navigateTo('panel')" data-nav="panel" class="nav-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left text-base text-white/90 hover:bg-white/10 transition">
+        <span class="text-xl">📊</span><span>Panel principal</span>
+      </button>
+      <button onclick="navigateTo('calendario')" data-nav="calendario" class="nav-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left text-base text-white/90 hover:bg-white/10 transition">
+        <span class="text-xl">📅</span><span>Calendario</span>
+      </button>
+      <button onclick="navigateTo('ventas')" data-nav="ventas" class="nav-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left text-base text-white/90 hover:bg-white/10 transition">
+        <span class="text-xl">🍽️</span><span>Registrar ventas</span>
+      </button>
+      <button onclick="navigateTo('gastos')" data-nav="gastos" class="nav-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left text-base text-white/90 hover:bg-white/10 transition">
+        <span class="text-xl">🧾</span><span>Registrar gastos</span>
+      </button>
+      <button onclick="navigateTo('historial')" data-nav="historial" class="nav-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left text-base text-white/90 hover:bg-white/10 transition">
+        <span class="text-xl">📋</span><span>Historial</span>
+      </button>
+      <button onclick="navigateTo('config')" data-nav="config" class="nav-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left text-base text-white/90 hover:bg-white/10 transition">
+        <span class="text-xl">⚙️</span><span>Configuración</span>
+      </button>
+    </nav>
+
+    <!-- Estado de conexión e instalación PWA -->
+    <div class="p-4 border-t border-white/15 space-y-2.5">
+      <button id="btn-install-pwa" onclick="installPWA()" class="hidden w-full py-2.5 px-3 rounded-xl bg-beige text-burgundy font-extrabold text-xs hover:bg-white transition shadow">
+        📲 Instalar en este equipo
+      </button>
+      <div class="bg-white/10 rounded-xl p-3 text-xs text-beige/95 leading-relaxed">
+        <div class="font-bold text-white flex items-center gap-1.5 mb-1">
+          <span id="conn-dot" class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="conn-label">Guardado local activo</span>
+        </div>
+        <span id="conn-desc">Los registros se guardan en este equipo automáticamente.</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ENCABEZADO MÓVIL -->
+  <header class="lg:hidden sticky top-0 z-30 bg-burgundy text-white px-4 py-3 shadow-md flex items-center justify-between">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-10 h-10 rounded-xl bg-beige text-burgundy flex items-center justify-center shrink-0">
+        <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 32c-5 0-9-4-9-9a9 9 0 0 1 11.4-8.7A12 12 0 0 1 43.6 14.3 9 9 0 0 1 55 23c0 5-4 9-9 9" fill="#FFFFFF"/>
+          <path d="M18 32h28v16a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V32z" fill="#FFFFFF"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <h1 id="mobile-business-name" class="font-extrabold text-base leading-tight truncate">RESTAURANTE DIEGO</h1>
+        <p class="text-[11px] text-beige/85">Control de ventas y gastos</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 lg:pl-72 w-full">
+    <div class="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 pb-28 lg:pb-12">
+
+      <!-- 1. PANEL PRINCIPAL -->
+      <section id="sec-panel" class="space-y-6">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-burgundy">Panel principal</h2>
+            <p class="text-sm text-stone-600">Resumen del día seleccionado</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <input type="date" id="panel-date-picker" onchange="onPanelDateChange(this.value)" class="px-4 py-3 rounded-xl border-2 border-beige-dark bg-beige-soft font-semibold text-stone-800 focus:outline-none focus:border-burgundy" />
+            <button id="btn-day-lock" onclick="handleDayLockClick()" class="px-5 py-3 rounded-xl font-extrabold text-white bg-burgundy hover:bg-burgundy-dark shadow transition flex items-center gap-2">
+              <span id="btn-day-lock-icon">🔒</span>
+              <span id="btn-day-lock-text">CERRAR EL DÍA</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Aviso si el día está cerrado -->
+        <div id="panel-closed-banner" class="hidden bg-amber-50 border-2 border-amber-400 text-amber-900 rounded-2xl p-4 flex items-center gap-3 font-semibold">
+          <span class="text-2xl">🔒</span>
+          <div>
+            <div>Este día está cerrado.</div>
+            <div class="text-sm font-normal">No se pueden registrar ni eliminar movimientos hasta que presiones <strong>DESBLOQUEAR DÍA</strong>.</div>
+          </div>
+        </div>
+
+        <!-- 5 Indicadores principales -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark">
+            <div class="text-sm font-semibold text-stone-500">Total de ventas</div>
+            <div id="kpi-ventas" class="text-2xl font-extrabold text-emerald-700 mt-1">S/ 0.00</div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark">
+            <div class="text-sm font-semibold text-stone-500">Total de gastos</div>
+            <div id="kpi-gastos" class="text-2xl font-extrabold text-rose-700 mt-1">S/ 0.00</div>
+          </div>
+          <div class="bg-burgundy text-white rounded-2xl p-5 shadow-sm">
+            <div class="text-sm font-semibold text-beige/90">Ganancia neta</div>
+            <div id="kpi-ganancia" class="text-2xl font-extrabold mt-1">S/ 0.00</div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark">
+            <div class="text-sm font-semibold text-stone-500">Efectivo esperado</div>
+            <div id="kpi-efectivo" class="text-2xl font-extrabold text-stone-800 mt-1">S/ 0.00</div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark">
+            <div class="text-sm font-semibold text-stone-500">Yape/Plin esperado</div>
+            <div id="kpi-yape" class="text-2xl font-extrabold text-purple-700 mt-1">S/ 0.00</div>
+          </div>
+        </div>
+
+        <!-- Accesos directos -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <button onclick="navigateTo('ventas')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-lg py-4 px-5 rounded-2xl shadow transition flex items-center justify-center gap-2">
+            <span>🍽️</span> Registrar venta
+          </button>
+          <button onclick="navigateTo('gastos')" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-lg py-4 px-5 rounded-2xl shadow transition flex items-center justify-center gap-2">
+            <span>🧾</span> Registrar gasto
+          </button>
+          <button onclick="navigateTo('calendario')" class="bg-white hover:bg-beige-soft text-burgundy border-2 border-burgundy font-extrabold text-lg py-4 px-5 rounded-2xl shadow-sm transition flex items-center justify-center gap-2">
+            <span>📅</span> Ver calendario
+          </button>
+        </div>
+
+        <!-- Resúmenes del día -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark">
+            <h3 class="font-bold text-burgundy text-lg mb-3">Ventas por producto</h3>
+            <div id="panel-by-product" class="space-y-2.5 text-sm"></div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark">
+            <h3 class="font-bold text-burgundy text-lg mb-3">Por método de pago</h3>
+            <div id="panel-by-method" class="space-y-2.5 text-sm"></div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark">
+            <h3 class="font-bold text-burgundy text-lg mb-3">Gastos por categoría</h3>
+            <div id="panel-by-category" class="space-y-2.5 text-sm"></div>
+          </div>
+        </div>
+
+        <!-- Movimientos del día -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-burgundy text-lg">Movimientos de este día</h3>
+            <button onclick="navigateTo('historial')" class="text-sm font-bold text-burgundy underline">Ver historial completo</button>
+          </div>
+          <div id="panel-movements-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- 2. CALENDARIO -->
+      <section id="sec-calendario" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-burgundy">Calendario</h2>
+            <p class="text-sm text-stone-600">Toca un día para ver su resumen o sus movimientos</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="changeCalendarMonth(-1)" class="px-4 py-2.5 rounded-xl bg-beige hover:bg-beige-dark font-bold text-burgundy">◀ Anterior</button>
+            <div id="calendar-month-title" class="px-4 font-extrabold text-lg text-burgundy capitalize min-w-[160px] text-center"></div>
+            <button onclick="changeCalendarMonth(1)" class="px-4 py-2.5 rounded-xl bg-beige hover:bg-beige-dark font-bold text-burgundy">Siguiente ▶</button>
+          </div>
+        </div>
+
+        <!-- Resumen mensual -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark">
+            <div class="text-sm text-stone-500 font-semibold">Ingresos del mes</div>
+            <div id="month-ingresos" class="text-2xl font-extrabold text-emerald-700 mt-1">S/ 0.00</div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark">
+            <div class="text-sm text-stone-500 font-semibold">Gastos del mes</div>
+            <div id="month-gastos" class="text-2xl font-extrabold text-rose-700 mt-1">S/ 0.00</div>
+          </div>
+          <div class="bg-burgundy text-white rounded-2xl p-5 shadow-sm">
+            <div class="text-sm text-beige/90 font-semibold">Ganancia neta del mes</div>
+            <div id="month-ganancia" class="text-2xl font-extrabold mt-1">S/ 0.00</div>
+          </div>
+        </div>
+
+        <!-- Cuadrícula del calendario -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark">
+          <div class="grid grid-cols-7 gap-2 text-center text-xs font-bold text-stone-500 mb-2">
+            <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
+          </div>
+          <div id="calendar-grid" class="grid grid-cols-7 gap-2"></div>
+          <div class="flex flex-wrap gap-4 mt-4 text-xs text-stone-600">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Con movimientos</span>
+            <span class="flex items-center gap-1.5"><span>🔒</span> Día cerrado</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. REGISTRAR VENTAS -->
+      <section id="sec-ventas" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-burgundy">Registrar ventas</h2>
+            <p class="text-sm text-stone-600">Usa los botones grandes + y − para cada producto</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="sale-date" class="font-bold text-sm text-stone-700">Fecha:</label>
+            <input type="date" id="sale-date" class="px-4 py-2.5 rounded-xl border-2 border-beige-dark bg-beige-soft font-semibold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Productos -->
+          <div class="lg:col-span-2 space-y-4">
+            <!-- Almuerzo -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark flex items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-3xl shrink-0">🍛</div>
+                <div>
+                  <h3 class="text-xl font-extrabold text-stone-800">Almuerzo</h3>
+                  <p class="text-sm text-stone-600">Precio: <strong id="price-label-almuerzo">S/ 7.00</strong> · Subtotal: <strong id="sub-almuerzo" class="text-burgundy">S/ 0.00</strong></p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="updateQty('almuerzo', -1)" class="w-12 h-12 rounded-xl bg-beige hover:bg-beige-dark text-burgundy font-extrabold text-2xl">−</button>
+                <span id="qty-almuerzo" class="w-10 text-center text-2xl font-extrabold">0</span>
+                <button type="button" onclick="updateQty('almuerzo', 1)" class="w-12 h-12 rounded-xl bg-burgundy hover:bg-burgundy-dark text-white font-extrabold text-2xl">+</button>
+              </div>
+            </div>
+
+            <!-- Segundo solo -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark flex items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-800 flex items-center justify-center text-3xl shrink-0">🍗</div>
+                <div>
+                  <h3 class="text-xl font-extrabold text-stone-800">Segundo solo</h3>
+                  <p class="text-sm text-stone-600">Precio: <strong id="price-label-segundo">S/ 6.00</strong> · Subtotal: <strong id="sub-segundo" class="text-burgundy">S/ 0.00</strong></p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="updateQty('segundo', -1)" class="w-12 h-12 rounded-xl bg-beige hover:bg-beige-dark text-burgundy font-extrabold text-2xl">−</button>
+                <span id="qty-segundo" class="w-10 text-center text-2xl font-extrabold">0</span>
+                <button type="button" onclick="updateQty('segundo', 1)" class="w-12 h-12 rounded-xl bg-burgundy hover:bg-burgundy-dark text-white font-extrabold text-2xl">+</button>
+              </div>
+            </div>
+
+            <!-- Sopa sola -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark flex items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-orange-100 text-orange-800 flex items-center justify-center text-3xl shrink-0">🥣</div>
+                <div>
+                  <h3 class="text-xl font-extrabold text-stone-800">Sopa sola</h3>
+                  <p class="text-sm text-stone-600">Precio: <strong id="price-label-sopa">S/ 5.00</strong> · Subtotal: <strong id="sub-sopa" class="text-burgundy">S/ 0.00</strong></p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="updateQty('sopa', -1)" class="w-12 h-12 rounded-xl bg-beige hover:bg-beige-dark text-burgundy font-extrabold text-2xl">−</button>
+                <span id="qty-sopa" class="w-10 text-center text-2xl font-extrabold">0</span>
+                <button type="button" onclick="updateQty('sopa', 1)" class="w-12 h-12 rounded-xl bg-burgundy hover:bg-burgundy-dark text-white font-extrabold text-2xl">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Total, método de pago y vuelto -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark space-y-5">
+            <div class="bg-beige rounded-2xl p-4 text-center">
+              <div class="text-sm font-bold text-stone-600">TOTAL DE LA VENTA</div>
+              <div id="sale-total" class="text-4xl font-extrabold text-burgundy mt-1">S/ 0.00</div>
+            </div>
+
+            <div>
+              <div class="text-sm font-bold text-stone-700 mb-2">Método de pago</div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="pay-btn-efectivo" onclick="setSaleMethod('Efectivo')" class="py-3 rounded-xl font-extrabold border-2 border-burgundy bg-burgundy text-white">💵 Efectivo</button>
+                <button type="button" id="pay-btn-yape" onclick="setSaleMethod('Yape/Plin')" class="py-3 rounded-xl font-extrabold border-2 border-beige-dark bg-white text-stone-700">📱 Yape/Plin</button>
+              </div>
+            </div>
+
+            <!-- Calculadora de vuelto (solo Efectivo) -->
+            <div id="change-calculator-box" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
+              <label for="cash-given" class="block text-sm font-bold text-emerald-900">¿Cuánto dinero te dio el cliente?</label>
+              <input type="number" step="0.10" min="0" id="cash-given" oninput="calculateChange()" placeholder="Ej: 20.00" class="w-full px-4 py-3 rounded-xl border-2 border-emerald-300 text-lg font-bold bg-white focus:outline-none focus:border-emerald-600" />
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="setQuickCash('exact')" class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-300 text-xs font-bold text-emerald-800">Exacto</button>
+                <button type="button" onclick="setQuickCash(10)" class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-300 text-xs font-bold text-emerald-800">S/ 10</button>
+                <button type="button" onclick="setQuickCash(20)" class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-300 text-xs font-bold text-emerald-800">S/ 20</button>
+                <button type="button" onclick="setQuickCash(50)" class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-300 text-xs font-bold text-emerald-800">S/ 50</button>
+                <button type="button" onclick="setQuickCash(100)" class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-300 text-xs font-bold text-emerald-800">S/ 100</button>
+                <button type="button" onclick="setQuickCash(0)" class="px-2.5 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-bold text-stone-600">Limpiar</button>
+              </div>
+              <div class="pt-2 border-t border-emerald-200 flex items-center justify-between">
+                <span class="text-sm font-bold text-emerald-900">Vuelto a entregar:</span>
+                <span id="cash-change" class="text-2xl font-extrabold text-emerald-700">S/ 0.00</span>
+              </div>
+            </div>
+
+            <div id="yape-no-change-note" class="hidden bg-purple-50 border border-purple-200 rounded-2xl p-3 text-sm text-purple-900 font-medium text-center">
+              Pago exacto por Yape/Plin (no requiere vuelto).
+            </div>
+
+            <button type="button" onclick="saveSale()" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-lg shadow transition">
+              ✅ REGISTRAR VENTA
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. REGISTRAR GASTOS -->
+      <section id="sec-gastos" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark">
+          <h2 class="text-2xl font-extrabold text-burgundy">Registrar gastos</h2>
+          <p class="text-sm text-stone-600">Anota compras, insumos u otros pagos del negocio</p>
+        </div>
+
+        <form onsubmit="saveExpense(event)" class="bg-white rounded-2xl p-6 shadow-sm border border-beige-dark max-w-2xl space-y-5">
+          <div>
+            <label for="exp-desc" class="block font-bold text-stone-700 mb-1.5">Descripción del gasto</label>
+            <input type="text" id="exp-desc" required placeholder="Ej: Compra de pollo y verduras" class="w-full px-4 py-3 rounded-xl border-2 border-beige-dark bg-beige-soft text-base focus:outline-none focus:border-burgundy" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="exp-amount" class="block font-bold text-stone-700 mb-1.5">Monto (S/)</label>
+              <input type="number" id="exp-amount" step="0.10" min="0.10" required placeholder="0.00" class="w-full px-4 py-3 rounded-xl border-2 border-beige-dark bg-beige-soft text-lg font-bold focus:outline-none focus:border-burgundy" />
+            </div>
+            <div>
+              <label for="exp-date" class="block font-bold text-stone-700 mb-1.5">Fecha</label>
+              <input type="date" id="exp-date" required class="w-full px-4 py-3 rounded-xl border-2 border-beige-dark bg-beige-soft font-semibold focus:outline-none focus:border-burgundy" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="exp-category" class="block font-bold text-stone-700 mb-1.5">Categoría</label>
+              <select id="exp-category" class="w-full px-4 py-3 rounded-xl border-2 border-beige-dark bg-beige-soft font-semibold focus:outline-none focus:border-burgundy"></select>
+            </div>
+            <div>
+              <label for="exp-method" class="block font-bold text-stone-700 mb-1.5">Método de pago</label>
+              <select id="exp-method" class="w-full px-4 py-3 rounded-xl border-2 border-beige-dark bg-beige-soft font-semibold focus:outline-none focus:border-burgundy">
+                <option value="Efectivo">💵 Efectivo</option>
+                <option value="Yape/Plin">📱 Yape/Plin</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-4 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-lg shadow transition">
+            ✅ GUARDAR GASTO
+          </button>
+        </form>
+      </section>
+
+      <!-- 5. HISTORIAL -->
+      <section id="sec-historial" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-burgundy">Historial de movimientos</h2>
+            <p class="text-sm text-stone-600">Consulta y filtra ventas y gastos anteriores</p>
+          </div>
+          <input type="date" id="history-date-filter" onchange="renderHistory()" class="px-4 py-2.5 rounded-xl border-2 border-beige-dark bg-beige-soft font-semibold" />
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setHistoryFilter('todos')" data-hfilter="todos" class="hfilter-btn px-4 py-2 rounded-xl font-bold text-sm bg-burgundy text-white">Todos</button>
+          <button onclick="setHistoryFilter('venta')" data-hfilter="venta" class="hfilter-btn px-4 py-2 rounded-xl font-bold text-sm bg-white border border-beige-dark text-stone-700">Ventas</button>
+          <button onclick="setHistoryFilter('gasto')" data-hfilter="gasto" class="hfilter-btn px-4 py-2 rounded-xl font-bold text-sm bg-white border border-beige-dark text-stone-700">Gastos</button>
+          <button onclick="setHistoryFilter('Efectivo')" data-hfilter="Efectivo" class="hfilter-btn px-4 py-2 rounded-xl font-bold text-sm bg-white border border-beige-dark text-stone-700">Efectivo</button>
+          <button onclick="setHistoryFilter('Yape/Plin')" data-hfilter="Yape/Plin" class="hfilter-btn px-4 py-2 rounded-xl font-bold text-sm bg-white border border-beige-dark text-stone-700">Yape/Plin</button>
+          <button onclick="clearHistoryDate()" class="px-4 py-2 rounded-xl font-bold text-sm bg-beige text-burgundy">Ver todas las fechas</button>
+        </div>
+
+        <div id="history-list" class="space-y-3"></div>
+      </section>
+
+      <!-- 6. CONFIGURACIÓN -->
+      <section id="sec-config" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark">
+          <h2 class="text-2xl font-extrabold text-burgundy">Configuración</h2>
+          <p class="text-sm text-stone-600">Precios, categorías, nombre del negocio y copias de seguridad</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Precios -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark space-y-4">
+            <h3 class="font-bold text-lg text-burgundy">Precios de productos</h3>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <span class="font-semibold">Almuerzo (S/)</span>
+                <div class="flex gap-2">
+                  <input type="number" step="0.10" id="cfg-price-almuerzo" class="w-24 px-3 py-2 rounded-xl border-2 border-beige-dark font-bold" />
+                  <button onclick="savePrice('almuerzo')" class="px-4 py-2 rounded-xl bg-burgundy text-white font-bold text-sm">Guardar</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <span class="font-semibold">Segundo solo (S/)</span>
+                <div class="flex gap-2">
+                  <input type="number" step="0.10" id="cfg-price-segundo" class="w-24 px-3 py-2 rounded-xl border-2 border-beige-dark font-bold" />
+                  <button onclick="savePrice('segundo')" class="px-4 py-2 rounded-xl bg-burgundy text-white font-bold text-sm">Guardar</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <span class="font-semibold">Sopa sola (S/)</span>
+                <div class="flex gap-2">
+                  <input type="number" step="0.10" id="cfg-price-sopa" class="w-24 px-3 py-2 rounded-xl border-2 border-beige-dark font-bold" />
+                  <button onclick="savePrice('sopa')" class="px-4 py-2 rounded-xl bg-burgundy text-white font-bold text-sm">Guardar</button>
+                </div>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-beige-dark">
+              <div class="text-xs font-bold text-stone-500 mb-2">Historial de cambios de precios</div>
+              <div id="price-history-list" class="space-y-1 text-xs text-stone-600 max-h-36 overflow-y-auto"></div>
+            </div>
+          </div>
+
+          <!-- Categorías de gastos -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark space-y-4">
+            <h3 class="font-bold text-lg text-burgundy">Categorías de gastos</h3>
+            <div class="flex gap-2">
+              <input type="text" id="cfg-new-category" placeholder="Nueva categoría..." class="flex-1 px-4 py-2.5 rounded-xl border-2 border-beige-dark bg-beige-soft" />
+              <button onclick="addCategory()" class="px-4 py-2.5 rounded-xl bg-burgundy text-white font-bold">Agregar</button>
+            </div>
+            <div id="cfg-categories-list" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Nombre del negocio -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark space-y-3">
+            <h3 class="font-bold text-lg text-burgundy">Nombre del negocio</h3>
+            <div class="flex gap-2">
+              <input type="text" id="cfg-business-name" class="flex-1 px-4 py-2.5 rounded-xl border-2 border-beige-dark bg-beige-soft font-bold" />
+              <button onclick="saveBusinessName()" class="px-4 py-2.5 rounded-xl bg-burgundy text-white font-bold">Guardar</button>
+            </div>
+          </div>
+
+          <!-- Copias de seguridad -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark space-y-4">
+            <h3 class="font-bold text-lg text-burgundy">Copias de seguridad</h3>
+            <p class="text-sm text-stone-600">Descarga un archivo con todos tus datos o restaura una copia anterior.</p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="exportBackup()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">⬇️ Descargar copia (.json)</button>
+              <label class="px-5 py-3 rounded-xl bg-beige hover:bg-beige-dark text-burgundy font-bold cursor-pointer">
+                ⬆️ Restaurar copia
+                <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Historial de eliminaciones -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-beige-dark space-y-3 lg:col-span-2">
+            <h3 class="font-bold text-lg text-burgundy">Historial de eliminaciones</h3>
+            <p class="text-sm text-stone-600">Aquí se conservan los movimientos que fueron eliminados (no se suman en tus totales).</p>
+            <div id="deleted-history-list" class="space-y-2 max-h-56 overflow-y-auto text-sm"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- NAVEGACIÓN INFERIOR (CELULAR) -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-beige-dark shadow-lg z-30 grid grid-cols-6 text-[10px]">
+    <button onclick="navigateTo('panel')" data-mnav="panel" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-stone-500"><span class="text-lg">📊</span>Panel</button>
+    <button onclick="navigateTo('calendario')" data-mnav="calendario" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-stone-500"><span class="text-lg">📅</span>Calend.</button>
+    <button onclick="navigateTo('ventas')" data-mnav="ventas" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-stone-500"><span class="text-lg">🍽️</span>Ventas</button>
+    <button onclick="navigateTo('gastos')" data-mnav="gastos" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-stone-500"><span class="text-lg">🧾</span>Gastos</button>
+    <button onclick="navigateTo('historial')" data-mnav="historial" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-stone-500"><span class="text-lg">📋</span>Histor.</button>
+    <button onclick="navigateTo('config')" data-mnav="config" class="mnav-btn py-2.5 flex flex-col items-center gap-0.5 text-stone-500"><span class="text-lg">⚙️</span>Config.</button>
+  </nav>
+
+  <!-- MODAL CIERRE Y CONCILIACIÓN DE DÍA -->
+  <div id="close-day-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <h3 class="text-xl font-extrabold text-burgundy">🔒 Cerrar el día</h3>
+      <p class="text-sm text-stone-600">¿Estás seguro de que deseas cerrar este día? Una vez cerrado, no podrás modificar sus movimientos hasta desbloquearlo.</p>
+      <div class="bg-beige rounded-2xl p-4 space-y-3 text-sm">
+        <div class="flex justify-between font-bold"><span>Efectivo esperado:</span><span id="modal-exp-cash">S/ 0.00</span></div>
+        <input type="number" step="0.10" id="modal-real-cash" oninput="updateReconcileDiffs()" placeholder="¿Cuánto dinero real tienes en efectivo?" class="w-full px-3 py-2.5 rounded-xl border-2 border-beige-dark bg-white font-bold" />
+        <div class="flex justify-between text-xs font-bold"><span>Diferencia efectivo:</span><span id="modal-diff-cash">S/ 0.00</span></div>
+        <hr class="border-beige-dark" />
+        <div class="flex justify-between font-bold"><span>Yape/Plin esperado:</span><span id="modal-exp-yape">S/ 0.00</span></div>
+        <input type="number" step="0.10" id="modal-real-yape" oninput="updateReconcileDiffs()" placeholder="¿Cuánto dinero real tienes en Yape/Plin?" class="w-full px-3 py-2.5 rounded-xl border-2 border-beige-dark bg-white font-bold" />
+        <div class="flex justify-between text-xs font-bold"><span>Diferencia Yape/Plin:</span><span id="modal-diff-yape">S/ 0.00</span></div>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeDayModal()" class="flex-1 py-3 rounded-xl bg-beige text-stone-700 font-bold">Cancelar</button>
+        <button onclick="confirmCloseDay()" class="flex-1 py-3 rounded-xl bg-burgundy text-white font-extrabold">Confirmar cierre</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMAR DESBLOQUEO DE DÍA -->
+  <div id="unlock-day-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <h3 class="text-xl font-extrabold text-amber-700">🔓 Desbloquear el día</h3>
+      <p class="text-sm text-stone-600">¿Estás seguro de que deseas desbloquear el día <strong id="unlock-modal-date"></strong>? Podrás volver a registrar o eliminar movimientos en esta fecha.</p>
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeUnlockModal()" class="flex-1 py-3 rounded-xl bg-beige text-stone-700 font-bold">Cancelar</button>
+        <button onclick="confirmUnlockDay()" class="flex-1 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold">Sí, desbloquear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMAR ELIMINACIÓN DE MOVIMIENTO -->
+  <div id="delete-mov-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <h3 class="text-xl font-extrabold text-rose-700">🗑️ Eliminar movimiento</h3>
+      <p class="text-sm text-stone-600">¿Estás seguro de que deseas eliminar este movimiento? Se quitará de tus totales, pero quedará guardado en el <strong>Historial de eliminaciones</strong> en Configuración.</p>
+      <div id="delete-modal-preview" class="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-sm font-bold text-stone-800"></div>
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeDeleteModal()" class="flex-1 py-3 rounded-xl bg-beige text-stone-700 font-bold">Cancelar</button>
+        <button onclick="confirmDeleteMovement()" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 bg-stone-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-bold z-50"></div>
+
+  <script>
+    const STORAGE_KEY = 'restaurante_diego_data_v1';
+
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function fmt(n) {
+      return `S/ ${Number(n || 0).toFixed(2)}`;
+    }
+
+    const defaultState = {
+      businessName: 'RESTAURANTE DIEGO',
+      prices: { almuerzo: 7.0, segundo: 6.0, sopa: 5.0 },
+      priceHistory: [],
+      categories: ['Insumos', 'Gas y servicios', 'Personal', 'Limpieza', 'Otros'],
+      sales: [],
+      expenses: [],
+      deleted: [],
+      closedDays: {}
+    };
+
+    let state = loadState();
+    let selectedDate = getTodayISO();
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let historyFilter = 'todos';
+    let saleQty = { almuerzo: 0, segundo: 0, sopa: 0 };
+    let saleMethod = 'Efectivo';
+    let deferredInstallPrompt = null;
+    let pendingDelete = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        return Object.assign(JSON.parse(JSON.stringify(defaultState)), JSON.parse(raw));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function isDayClosed(date) {
+      return Boolean(state.closedDays[date] && state.closedDays[date].closed);
+    }
+
+    function navigateTo(section) {
+      ['panel', 'calendario', 'ventas', 'gastos', 'historial', 'config'].forEach(id => {
+        const sec = document.getElementById('sec-' + id);
+        if (sec) sec.classList.toggle('hidden', id !== section);
+      });
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('nav-active', b.dataset.nav === section));
+      document.querySelectorAll('.mnav-btn').forEach(b => b.classList.toggle('nav-mobile-active', b.dataset.mnav === section));
+
+      if (section === 'panel') renderPanel();
+      if (section === 'calendario') renderCalendar();
+      if (section === 'historial') renderHistory();
+      if (section === 'config') renderConfig();
+    }
+
+    function applyBusinessName() {
+      const name = state.businessName || 'RESTAURANTE DIEGO';
+      const s = document.getElementById('sidebar-business-name');
+      const m = document.getElementById('mobile-business-name');
+      if (s) s.textContent = name;
+      if (m) m.textContent = name;
+      document.title = `${name} - Control de ventas y gastos`;
+    }
+
+    // ---- VENTAS ----
+    function updatePriceLabels() {
+      document.getElementById('price-label-almuerzo').textContent = fmt(state.prices.almuerzo);
+      document.getElementById('price-label-segundo').textContent = fmt(state.prices.segundo);
+      document.getElementById('price-label-sopa').textContent = fmt(state.prices.sopa);
+      recalcSale();
+    }
+
+    function updateQty(item, delta) {
+      saleQty[item] = Math.max(0, (saleQty[item] || 0) + delta);
+      document.getElementById('qty-' + item).textContent = saleQty[item];
+      recalcSale();
+    }
+
+    function getCurrentSaleTotal() {
+      return (saleQty.almuerzo * state.prices.almuerzo) +
+             (saleQty.segundo * state.prices.segundo) +
+             (saleQty.sopa * state.prices.sopa);
+    }
+
+    function recalcSale() {
+      document.getElementById('sub-almuerzo').textContent = fmt(saleQty.almuerzo * state.prices.almuerzo);
+      document.getElementById('sub-segundo').textContent = fmt(saleQty.segundo * state.prices.segundo);
+      document.getElementById('sub-sopa').textContent = fmt(saleQty.sopa * state.prices.sopa);
+      document.getElementById('sale-total').textContent = fmt(getCurrentSaleTotal());
+      calculateChange();
+    }
+
+    function setSaleMethod(method) {
+      saleMethod = method;
+      const eBtn = document.getElementById('pay-btn-efectivo');
+      const yBtn = document.getElementById('pay-btn-yape');
+      const calcBox = document.getElementById('change-calculator-box');
+      const yapeNote = document.getElementById('yape-no-change-note');
+      if (method === 'Efectivo') {
+        eBtn.className = 'py-3 rounded-xl font-extrabold border-2 border-burgundy bg-burgundy text-white';
+        yBtn.className = 'py-3 rounded-xl font-extrabold border-2 border-beige-dark bg-white text-stone-700';
+        calcBox.classList.remove('hidden');
+        yapeNote.classList.add('hidden');
+      } else {
+        yBtn.className = 'py-3 rounded-xl font-extrabold border-2 border-purple-700 bg-purple-700 text-white';
+        eBtn.className = 'py-3 rounded-xl font-extrabold border-2 border-beige-dark bg-white text-stone-700';
+        calcBox.classList.add('hidden');
+        yapeNote.classList.remove('hidden');
+      }
+    }
+
+    function setQuickCash(val) {
+      const input = document.getElementById('cash-given');
+      if (val === 'exact') input.value = getCurrentSaleTotal().toFixed(2);
+      else if (val === 0) input.value = '';
+      else input.value = Number(val).toFixed(2);
+      calculateChange();
+    }
+
+    function calculateChange() {
+      const total = getCurrentSaleTotal();
+      const given = parseFloat(document.getElementById('cash-given').value) || 0;
+      const diff = given - total;
+      const el = document.getElementById('cash-change');
+      if (given === 0) {
+        el.textContent = 'S/ 0.00';
+        el.className = 'text-2xl font-extrabold text-emerald-700';
+      } else if (diff < 0) {
+        el.textContent = `Falta ${fmt(Math.abs(diff))}`;
+        el.className = 'text-xl font-extrabold text-rose-600';
+      } else {
+        el.textContent = fmt(diff);
+        el.className = 'text-2xl font-extrabold text-emerald-700';
+      }
+    }
+
+    function saveSale() {
+      const date = document.getElementById('sale-date').value || getTodayISO();
+      if (isDayClosed(date)) {
+        showToast('🔒 Ese día está cerrado. Desbloquéalo primero.');
+        return;
+      }
+      const total = getCurrentSaleTotal();
+      if (total <= 0) {
+        showToast('Agrega al menos 1 producto.');
+        return;
+      }
+      const sale = {
+        id: 'V-' + Date.now(),
+        type: 'venta',
+        date,
+        time: new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }),
+        items: { ...saleQty },
+        unitPrices: { ...state.prices },
+        method: saleMethod,
+        total
+      };
+      state.sales.push(sale);
+      saveState();
+
+      const given = parseFloat(document.getElementById('cash-given').value) || 0;
+      const changeMsg = (saleMethod === 'Efectivo' && given > total) ? ` · Vuelto: ${fmt(given - total)}` : '';
+      showToast(`✅ Venta registrada (${fmt(total)})${changeMsg}`);
+
+      saleQty = { almuerzo: 0, segundo: 0, sopa: 0 };
+      document.getElementById('qty-almuerzo').textContent = '0';
+      document.getElementById('qty-segundo').textContent = '0';
+      document.getElementById('qty-sopa').textContent = '0';
+      document.getElementById('cash-given').value = '';
+      recalcSale();
+    }
+
+    // ---- GASTOS ----
+    function renderExpenseCategorySelect() {
+      const sel = document.getElementById('exp-category');
+      if (!sel) return;
+      sel.innerHTML = state.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function saveExpense(e) {
+      e.preventDefault();
+      const date = document.getElementById('exp-date').value || getTodayISO();
+      if (isDayClosed(date)) {
+        showToast('🔒 Ese día está cerrado. Desbloquéalo primero.');
+        return;
+      }
+      const desc = document.getElementById('exp-desc').value.trim();
+      const amount = parseFloat(document.getElementById('exp-amount').value) || 0;
+      const category = document.getElementById('exp-category').value;
+      const method = document.getElementById('exp-method').value;
+      if (!desc || amount <= 0) {
+        showToast('Completa la descripción y un monto válido.');
+        return;
+      }
+      state.expenses.push({
+        id: 'G-' + Date.now(),
+        type: 'gasto',
+        date,
+        time: new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }),
+        desc,
+        category,
+        method,
+        total: amount
+      });
+      saveState();
+      document.getElementById('exp-desc').value = '';
+      document.getElementById('exp-amount').value = '';
+      showToast(`✅ Gasto guardado (${fmt(amount)})`);
+    }
+
+    // ---- PANEL ----
+    function onPanelDateChange(val) {
+      selectedDate = val || getTodayISO();
+      renderPanel();
+    }
+
+    function getDaySummary(date) {
+      const sales = state.sales.filter(s => s.date === date);
+      const expenses = state.expenses.filter(x => x.date === date);
+      const totalSales = sales.reduce((a, b) => a + b.total, 0);
+      const totalExpenses = expenses.reduce((a, b) => a + b.total, 0);
+      const cashSales = sales.filter(s => s.method === 'Efectivo').reduce((a, b) => a + b.total, 0);
+      const yapeSales = sales.filter(s => s.method === 'Yape/Plin').reduce((a, b) => a + b.total, 0);
+      const cashExp = expenses.filter(x => x.method === 'Efectivo').reduce((a, b) => a + b.total, 0);
+      const yapeExp = expenses.filter(x => x.method === 'Yape/Plin').reduce((a, b) => a + b.total, 0);
+      return {
+        sales, expenses, totalSales, totalExpenses,
+        net: totalSales - totalExpenses,
+        cashExpected: cashSales - cashExp,
+        yapeExpected: yapeSales - yapeExp,
+        cashSales, yapeSales, cashExp, yapeExp
+      };
+    }
+
+    function renderPanel() {
+      const picker = document.getElementById('panel-date-picker');
+      if (picker) picker.value = selectedDate;
+      const d = getDaySummary(selectedDate);
+
+      document.getElementById('kpi-ventas').textContent = fmt(d.totalSales);
+      document.getElementById('kpi-gastos').textContent = fmt(d.totalExpenses);
+      document.getElementById('kpi-ganancia').textContent = fmt(d.net);
+      document.getElementById('kpi-efectivo').textContent = fmt(d.cashExpected);
+      document.getElementById('kpi-yape').textContent = fmt(d.yapeExpected);
+
+      const closed = isDayClosed(selectedDate);
+      document.getElementById('panel-closed-banner').classList.toggle('hidden', !closed);
+      const lockBtn = document.getElementById('btn-day-lock');
+      document.getElementById('btn-day-lock-icon').textContent = closed ? '🔓' : '🔒';
+      document.getElementById('btn-day-lock-text').textContent = closed ? 'DESBLOQUEAR DÍA' : 'CERRAR EL DÍA';
+      lockBtn.className = closed
+        ? 'px-5 py-3 rounded-xl font-extrabold text-white bg-amber-600 hover:bg-amber-700 shadow transition flex items-center gap-2'
+        : 'px-5 py-3 rounded-xl font-extrabold text-white bg-burgundy hover:bg-burgundy-dark shadow transition flex items-center gap-2';
+
+      // Por producto
+      const pTotals = { almuerzo: 0, segundo: 0, sopa: 0 };
+      const pMoney = { almuerzo: 0, segundo: 0, sopa: 0 };
+      d.sales.forEach(s => {
+        ['almuerzo', 'segundo', 'sopa'].forEach(k => {
+          const q = s.items?.[k] || 0;
+          const up = s.unitPrices?.[k] || state.prices[k];
+          pTotals[k] += q;
+          pMoney[k] += q * up;
+        });
+      });
+      document.getElementById('panel-by-product').innerHTML = `
+        <div class="flex justify-between"><span>🍛 Almuerzos (${pTotals.almuerzo})</span><strong>${fmt(pMoney.almuerzo)}</strong></div>
+        <div class="flex justify-between"><span>🍗 Segundos solos (${pTotals.segundo})</span><strong>${fmt(pMoney.segundo)}</strong></div>
+        <div class="flex justify-between"><span>🥣 Sopas solas (${pTotals.sopa})</span><strong>${fmt(pMoney.sopa)}</strong></div>
+      `;
+
+      // Por método
+      document.getElementById('panel-by-method').innerHTML = `
+        <div class="flex justify-between"><span>💵 Ventas Efectivo</span><strong class="text-emerald-700">${fmt(d.cashSales)}</strong></div>
+        <div class="flex justify-between"><span>📱 Ventas Yape/Plin</span><strong class="text-purple-700">${fmt(d.yapeSales)}</strong></div>
+        <div class="flex justify-between"><span>💵 Gastos Efectivo</span><strong class="text-rose-700">${fmt(d.cashExp)}</strong></div>
+        <div class="flex justify-between"><span>📱 Gastos Yape/Plin</span><strong class="text-rose-700">${fmt(d.yapeExp)}</strong></div>
+      `;
+
+      // Por categoría
+      const catMap = {};
+      d.expenses.forEach(x => { catMap[x.category] = (catMap[x.category] || 0) + x.total; });
+      const catEntries = Object.entries(catMap);
+      document.getElementById('panel-by-category').innerHTML = catEntries.length
+        ? catEntries.map(([c, v]) => `<div class="flex justify-between"><span>${c}</span><strong class="text-rose-700">${fmt(v)}</strong></div>`).join('')
+        : '<div class="text-stone-400">Sin gastos este día</div>';
+
+      // Movimientos del día
+      const movs = [...d.sales, ...d.expenses].sort((a, b) => (a.id > b.id ? -1 : 1));
+      document.getElementById('panel-movements-list').innerHTML = movs.length
+        ? movs.map(renderMovementRow).join('')
+        : '<div class="text-stone-400 text-sm py-4 text-center">Aún no hay movimientos registrados en este día.</div>';
+    }
+
+    function renderMovementRow(m) {
+      const isSale = m.type === 'venta';
+      const title = isSale
+        ? `Venta (${m.items.almuerzo} alm · ${m.items.segundo} seg · ${m.items.sopa} sop)`
+        : `${m.desc} (${m.category})`;
+      return `
+        <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border ${isSale ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'}">
+          <div class="min-w-0">
+            <div class="font-bold text-sm text-stone-800 truncate">${isSale ? '🍽️' : '🧾'} ${title}</div>
+            <div class="text-xs text-stone-500">${m.date} · ${m.time || ''} · ${m.method === 'Efectivo' ? '💵 Efectivo' : '📱 Yape/Plin'}</div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="font-extrabold ${isSale ? 'text-emerald-700' : 'text-rose-700'}">${isSale ? '+' : '-'}${fmt(m.total)}</span>
+            <button onclick="deleteMovement('${m.type}', '${m.id}', '${m.date}')" title="Eliminar" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 text-xs font-bold text-stone-600 hover:text-rose-600">🗑️</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function deleteMovement(type, id, date) {
+      if (isDayClosed(date)) {
+        showToast('🔒 Día cerrado. Desbloquéalo antes de eliminar.');
+        return;
+      }
+      const list = type === 'venta' ? state.sales : state.expenses;
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      pendingDelete = { type, id, date };
+      const label = type === 'venta'
+        ? `Venta (${item.items.almuerzo} alm · ${item.items.segundo} seg · ${item.items.sopa} sop) — ${fmt(item.total)}`
+        : `${item.desc} (${item.category}) — ${fmt(item.total)}`;
+      document.getElementById('delete-modal-preview').textContent = `${item.date} · ${label}`;
+      document.getElementById('delete-mov-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      pendingDelete = null;
+      document.getElementById('delete-mov-modal').classList.add('hidden');
+    }
+
+    function confirmDeleteMovement() {
+      if (!pendingDelete) return;
+      const { type, id, date } = pendingDelete;
+      if (isDayClosed(date)) {
+        closeDeleteModal();
+        showToast('🔒 Día cerrado. Desbloquéalo antes de eliminar.');
+        return;
+      }
+      const list = type === 'venta' ? state.sales : state.expenses;
+      const idx = list.findIndex(x => x.id === id);
+      if (idx === -1) {
+        closeDeleteModal();
+        return;
+      }
+      const [removed] = list.splice(idx, 1);
+      state.deleted.push({ deletedAt: new Date().toISOString(), original: removed });
+      saveState();
+      closeDeleteModal();
+      showToast('Movimiento eliminado y guardado en respaldo.');
+      renderPanel();
+      renderHistory();
+      renderConfig();
+    }
+
+    // ---- CIERRE Y DESBLOQUEO ----
+    function handleDayLockClick() {
+      if (isDayClosed(selectedDate)) {
+        document.getElementById('unlock-modal-date').textContent = selectedDate;
+        document.getElementById('unlock-day-modal').classList.remove('hidden');
+        return;
+      }
+      const d = getDaySummary(selectedDate);
+      document.getElementById('modal-exp-cash').textContent = fmt(d.cashExpected);
+      document.getElementById('modal-exp-yape').textContent = fmt(d.yapeExpected);
+      document.getElementById('modal-real-cash').value = d.cashExpected.toFixed(2);
+      document.getElementById('modal-real-yape').value = d.yapeExpected.toFixed(2);
+      updateReconcileDiffs();
+      document.getElementById('close-day-modal').classList.remove('hidden');
+    }
+
+    function closeUnlockModal() {
+      document.getElementById('unlock-day-modal').classList.add('hidden');
+    }
+
+    function confirmUnlockDay() {
+      state.closedDays[selectedDate] = { closed: false, unlockedAt: new Date().toISOString() };
+      saveState();
+      closeUnlockModal();
+      showToast(`🔓 Día ${selectedDate} desbloqueado.`);
+      renderPanel();
+    }
+
+    function closeDayModal() {
+      document.getElementById('close-day-modal').classList.add('hidden');
+    }
+
+    function updateReconcileDiffs() {
+      const d = getDaySummary(selectedDate);
+      const rc = parseFloat(document.getElementById('modal-real-cash').value) || 0;
+      const ry = parseFloat(document.getElementById('modal-real-yape').value) || 0;
+      const dc = rc - d.cashExpected;
+      const dy = ry - d.yapeExpected;
+      const dcEl = document.getElementById('modal-diff-cash');
+      const dyEl = document.getElementById('modal-diff-yape');
+      dcEl.textContent = (dc >= 0 ? '+' : '-') + fmt(Math.abs(dc));
+      dcEl.className = dc < 0 ? 'text-rose-600' : 'text-emerald-700';
+      dyEl.textContent = (dy >= 0 ? '+' : '-') + fmt(Math.abs(dy));
+      dyEl.className = dy < 0 ? 'text-rose-600' : 'text-emerald-700';
+    }
+
+    function confirmCloseDay() {
+      const d = getDaySummary(selectedDate);
+      const rc = parseFloat(document.getElementById('modal-real-cash').value) || 0;
+      const ry = parseFloat(document.getElementById('modal-real-yape').value) || 0;
+      state.closedDays[selectedDate] = {
+        closed: true,
+        closedAt: new Date().toISOString(),
+        expectedCash: d.cashExpected,
+        realCash: rc,
+        diffCash: rc - d.cashExpected,
+        expectedYape: d.yapeExpected,
+        realYape: ry,
+        diffYape: ry - d.yapeExpected
+      };
+      saveState();
+      closeDayModal();
+      showToast(`🔒 Día ${selectedDate} cerrado correctamente.`);
+      renderPanel();
+    }
+
+    // ---- CALENDARIO ----
+    function changeCalendarMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const monthNames = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+      document.getElementById('calendar-month-title').textContent = `${monthNames[calMonth]} ${calYear}`;
+      const prefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
+
+      const mSales = state.sales.filter(s => s.date.startsWith(prefix)).reduce((a, b) => a + b.total, 0);
+      const mExp = state.expenses.filter(x => x.date.startsWith(prefix)).reduce((a, b) => a + b.total, 0);
+      document.getElementById('month-ingresos').textContent = fmt(mSales);
+      document.getElementById('month-gastos').textContent = fmt(mExp);
+      document.getElementById('month-ganancia').textContent = fmt(mSales - mExp);
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${prefix}-${String(day).padStart(2, '0')}`;
+        const hasMov = state.sales.some(s => s.date === iso) || state.expenses.some(x => x.date === iso);
+        const closed = isDayClosed(iso);
+        const isSel = iso === selectedDate;
+        html += `
+          <button onclick="openDateFromCalendar('${iso}')" class="p-2 sm:p-3 rounded-xl border text-center transition flex flex-col items-center justify-center min-h-[56px] ${isSel ? 'bg-burgundy text-white border-burgundy' : 'bg-beige-soft hover:bg-beige border-beige-dark text-stone-800'}">
+            <span class="font-extrabold text-sm sm:text-base">${day}</span>
+            <span class="text-[10px] leading-none mt-1 flex items-center gap-1">
+              ${hasMov ? '<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>' : ''}
+              ${closed ? '🔒' : ''}
+            </span>
+          </button>
+        `;
+      }
+      document.getElementById('calendar-grid').innerHTML = html;
+    }
+
+    function openDateFromCalendar(iso) {
+      selectedDate = iso;
+      navigateTo('panel');
+    }
+
+    // ---- HISTORIAL ----
+    function setHistoryFilter(f) {
+      historyFilter = f;
+      document.querySelectorAll('.hfilter-btn').forEach(b => {
+        const active = b.dataset.hfilter === f;
+        b.className = active
+          ? 'hfilter-btn px-4 py-2 rounded-xl font-bold text-sm bg-burgundy text-white'
+          : 'hfilter-btn px-4 py-2 rounded-xl font-bold text-sm bg-white border border-beige-dark text-stone-700';
+      });
+      renderHistory();
+    }
+
+    function clearHistoryDate() {
+      document.getElementById('history-date-filter').value = '';
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const df = document.getElementById('history-date-filter').value;
+      let movs = [...state.sales, ...state.expenses].sort((a, b) => (a.date === b.date ? (a.id > b.id ? -1 : 1) : (a.date > b.date ? -1 : 1)));
+      if (df) movs = movs.filter(m => m.date === df);
+      if (historyFilter === 'venta' || historyFilter === 'gasto') movs = movs.filter(m => m.type === historyFilter);
+      if (historyFilter === 'Efectivo' || historyFilter === 'Yape/Plin') movs = movs.filter(m => m.method === historyFilter);
+      document.getElementById('history-list').innerHTML = movs.length
+        ? movs.map(renderMovementRow).join('')
+        : '<div class="bg-white rounded-2xl p-8 text-center text-stone-400 border border-beige-dark">No hay movimientos para este filtro.</div>';
+    }
+
+    // ---- CONFIGURACIÓN ----
+    function renderConfig() {
+      document.getElementById('cfg-price-almuerzo').value = state.prices.almuerzo.toFixed(2);
+      document.getElementById('cfg-price-segundo').value = state.prices.segundo.toFixed(2);
+      document.getElementById('cfg-price-sopa').value = state.prices.sopa.toFixed(2);
+      document.getElementById('cfg-business-name').value = state.businessName;
+
+      document.getElementById('price-history-list').innerHTML = state.priceHistory.length
+        ? state.priceHistory.slice().reverse().map(h => `<div>• ${h.date}: ${h.product} cambió a <strong>${fmt(h.price)}</strong></div>`).join('')
+        : '<div>Aún no hay cambios de precio registrados.</div>';
+
+      document.getElementById('cfg-categories-list').innerHTML = state.categories.map((c, idx) => `
+        <span class="px-3 py-1.5 rounded-xl bg-beige text-burgundy font-bold text-sm flex items-center gap-2">
+          ${c}
+          <button onclick="removeCategory(${idx})" class="text-rose-600 font-extrabold">×</button>
+        </span>
+      `).join('');
+
+      const delEl = document.getElementById('deleted-history-list');
+      if (delEl) {
+        delEl.innerHTML = state.deleted.length
+          ? state.deleted.slice().reverse().map(d => {
+              const m = d.original;
+              const isSale = m.type === 'venta';
+              const desc = isSale
+                ? `Venta (${m.items?.almuerzo || 0} alm · ${m.items?.segundo || 0} seg · ${m.items?.sopa || 0} sop)`
+                : `${m.desc} (${m.category})`;
+              const when = new Date(d.deletedAt).toLocaleString('es-PE');
+              return `<div class="p-3 rounded-xl bg-beige-soft border border-beige-dark flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                <div><span class="font-bold text-stone-800">${isSale ? '🍽️' : '🧾'} ${desc}</span> <span class="text-xs text-stone-500">(${m.date} · ${m.method})</span></div>
+                <div class="text-xs text-stone-500"><strong class="${isSale ? 'text-emerald-700' : 'text-rose-700'}">${fmt(m.total)}</strong> · Eliminado: ${when}</div>
+              </div>`;
+            }).join('')
+          : '<div class="text-stone-400">No hay movimientos eliminados.</div>';
+      }
+    }
+
+    function savePrice(key) {
+      const val = parseFloat(document.getElementById('cfg-price-' + key).value);
+      if (isNaN(val) || val <= 0) return;
+      state.prices[key] = val;
+      state.priceHistory.push({ date: new Date().toLocaleString('es-PE'), product: key, price: val });
+      saveState();
+      updatePriceLabels();
+      renderConfig();
+      showToast('✅ Precio actualizado.');
+    }
+
+    function addCategory() {
+      const val = document.getElementById('cfg-new-category').value.trim();
+      if (!val || state.categories.includes(val)) return;
+      state.categories.push(val);
+      document.getElementById('cfg-new-category').value = '';
+      saveState();
+      renderExpenseCategorySelect();
+      renderConfig();
+      showToast('✅ Categoría agregada.');
+    }
+
+    function removeCategory(idx) {
+      if (state.categories.length <= 1) return;
+      state.categories.splice(idx, 1);
+      saveState();
+      renderExpenseCategorySelect();
+      renderConfig();
+    }
+
+    function saveBusinessName() {
+      const val = document.getElementById('cfg-business-name').value.trim();
+      if (!val) return;
+      state.businessName = val;
+      saveState();
+      applyBusinessName();
+      showToast('✅ Nombre actualizado.');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `respaldo-restaurante-diego-${getTodayISO()}.json`;
+      a.click();
+      showToast('✅ Copia de seguridad descargada.');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.sales || !parsed.expenses) throw new Error('inválido');
+          state = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+          saveState();
+          applyBusinessName();
+          renderExpenseCategorySelect();
+          updatePriceLabels();
+          renderConfig();
+          renderPanel();
+          showToast('✅ Copia restaurada correctamente.');
+        } catch (err) {
+          showToast('❌ Archivo de respaldo inválido.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ---- PWA / CONEXIÓN ----
+    function updateConnectionStatus() {
+      const dot = document.getElementById('conn-dot');
+      const label = document.getElementById('conn-label');
+      const desc = document.getElementById('conn-desc');
+      if (!dot || !label || !desc) return;
+      if (navigator.onLine) {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400';
+        label.textContent = 'Con conexión · Guardado local';
+        desc.textContent = 'Tus datos se guardan automáticamente en este equipo.';
+      } else {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'Modo sin internet (Offline)';
+        desc.textContent = 'Puedes seguir registrando ventas y gastos sin problema.';
+      }
+    }
+
+    function initPWA() {
+      const manifest = {
+        name: state.businessName || 'RESTAURANTE DIEGO',
+        short_name: 'Rest. Diego',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#F5EFE6',
+        theme_color: '#6D1A2B',
+        icons: []
+      };
+      try {
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+        document.head.appendChild(link);
+      } catch (e) {}
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btn = document.getElementById('btn-install-pwa');
+        if (btn) btn.classList.remove('hidden');
+      });
+
+      window.addEventListener('online', updateConnectionStatus);
+      window.addEventListener('offline', updateConnectionStatus);
+      updateConnectionStatus();
+    }
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('btn-install-pwa');
+      if (btn) btn.classList.add('hidden');
+    }
+
+    // ---- INICIALIZACIÓN ----
+    window.addEventListener('DOMContentLoaded', () => {
+      const today = getTodayISO();
+      selectedDate = today;
+      document.getElementById('sale-date').value = today;
+      document.getElementById('exp-date').value = today;
+      document.getElementById('panel-date-picker').value = today;
+      applyBusinessName();
+      renderExpenseCategorySelect();
+      updatePriceLabels();
+      initPWA();
+      navigateTo('panel');
+    });
+  </script>
+</body>
+</html>
